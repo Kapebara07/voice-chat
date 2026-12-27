@@ -1,0 +1,11 @@
+name: "Voice chat"
+displayName: "Voice chat"
+subtitle: "Голосовой чат для сетевой игры"
+author: "Kapebara"
+description: "Голосовой чат для сетевой игры. Удерживайте ~ (Ё), чтобы говорить. Кнопка меняется в настройках. Услышат только игроки, у которых тоже стоит этот мод.\n\nОбщий канал слышат все игроки сервера с этим модом, он открытый. Частный канал работает по коду: игроки с одним кодом соединяются напрямую и могут узнать IP друг друга.\n\nVoice chat for multiplayer. Hold ~ to talk. Only players who have this mod can hear you. The public channel is open to everyone on the server with this mod. The private channel uses a shared code; its members connect directly and can learn each other's IP."
+version: "1.1"
+main: "mvoice.VoiceMod"
+minGameVersion: "146"
+legacyCompatible: true
+java: true
+hidden: true
