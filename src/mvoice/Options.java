@@ -47,6 +47,7 @@ final class Options {
             t.pref(new DeviceSetting(Config.outDevice, false));
             t.checkPref(Config.denoise, true);
             t.sliderPref(Config.mic, 100, 0, 300, 10, v -> v + "%");
+            t.sliderPref(Config.quiet, -30, -55, -15, 5, v -> v <= -55 ? Core.bundle.get("mvoice.off") : Core.bundle.format("mvoice.db", v));
             t.pref(new MeterSetting());
             t.pref(new TestSetting());
             t.sliderPref(Config.volume, 100, 0, 200, 10, v -> v + "%");
@@ -115,7 +116,8 @@ final class Options {
         @Override
         public void add(SettingsTable table) {
             table.label(() -> engine.micError != null ? "[scarlet]" + Core.bundle.get("mvoice.nomic")
-                    : engine.micSilent() ? "[scarlet]" + Core.bundle.get("mvoice.silent") : title).left().padTop(6f).row();
+                    : engine.micSilent() ? "[scarlet]" + Core.bundle.get("mvoice.silent")
+                    : engine.boost >= 1f ? "[accent]" + Core.bundle.format("mvoice.boost", Math.round(engine.boost)) : title).left().padTop(6f).row();
             table.add(new Meter(engine) {
                 @Override
                 public void draw() {

@@ -25,6 +25,8 @@ public final class AudioEngine {
     public volatile boolean capture, playback;
     public volatile boolean pushToTalk, byVoice, denoise = true;
     public volatile float threshold = 0.6f, micGain = 1f, volume = 1f;
+    /** Голос тише этого (в дБ) поднимается до него. {@link AutoGain#OFF} и ниже — не трогать. */
+    public volatile float quietBelow = -30f;
     public volatile String micDevice = "", outDevice = "";
     public volatile Consumer<byte[]> sink;
     /** Экономный режим для посредника: реже пакеты, ниже битрейт. */
@@ -34,6 +36,8 @@ public final class AudioEngine {
     public volatile boolean transmitting;
     /** Громкость 0..1: rawLevel — до шумодава, level — после. */
     public volatile float level, rawLevel, speech;
+    /** На сколько дБ сейчас поднят тихий голос. */
+    public volatile float boost;
     /** Самый громкий сэмпл с открытия микрофона: 0 означает, что устройство отдаёт пустоту. */
     public volatile int peak;
     private volatile long micSince;
@@ -135,6 +139,8 @@ public final class AudioEngine {
             short[] pcm = new short[FRAME], clean = new short[FRAME];
             long hold = 0, lastData = System.currentTimeMillis();
             boolean talking = false;
+            AutoGain auto = new AutoGain();
+            float lastGain = micGain;
 
             while (capture && device.equals(micDevice)) {
                 long now = System.currentTimeMillis();
@@ -150,12 +156,16 @@ public final class AudioEngine {
                 float p = 1f;
                 if (rn != 0) p = Math.max(Native.rnProcess(rn, clean, 0), Native.rnProcess(rn, clean, Native.RN_FRAME));
                 short[] src = denoise ? clean : pcm;
-                float gain = micGain;
+                boost = auto.next(src, micGain, quietBelow, rn != 0 ? p > 0.5f : AutoGain.db(src) > -50f, denoise && rn != 0);
+                float gain = micGain * AutoGain.ratio(boost);
                 rawLevel = level(pcm, gain);
                 for (short v : pcm) if (Math.abs(v) > peak) peak = Math.abs(v);
                 for (int i = 0; i < FRAME; i++) {
-                    src[i] = clip(src[i] * gain);
+                    // громкость меняется плавно за 5 мс, иначе слышны щелчки
+                    float g = i < 240 ? lastGain + (gain - lastGain) * i / 240f : gain;
+                    src[i] = clip(src[i] * g);
                 }
+                lastGain = gain;
                 level = level(src, 1f);
                 speech = rn != 0 ? p : (level > 0.45f ? 1f : 0f);
 
@@ -178,7 +188,7 @@ public final class AudioEngine {
         } finally {
             micSince = 0;
             transmitting = false;
-            level = rawLevel = speech = 0;
+            level = rawLevel = speech = boost = 0;
             mic.close();
             if (rn != 0) Native.rnDestroy(rn);
         }

@@ -73,6 +73,7 @@ public class VoiceMod extends Mod {
         engine.denoise = Core.settings.getBool(Config.denoise);
         engine.threshold = Core.settings.getInt(Config.threshold) / 100f;
         engine.micGain = Core.settings.getInt(Config.mic) / 100f;
+        engine.quietBelow = Core.settings.getInt(Config.quiet);
         engine.volume = Core.settings.getInt(Config.volume) / 100f;
         engine.pushToTalk = testing || !muted && !Core.scene.hasField() && Core.input.keyDown(Config.key());
         // выключенный микрофон закрываем совсем, а не просто не отправляем звук

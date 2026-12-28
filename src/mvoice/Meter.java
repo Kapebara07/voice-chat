@@ -51,6 +51,11 @@ class Meter extends Element {
                 if (x2 > x1) Lines.line(x1, y + x1 - s, x2, y + x2 - s);
             }
         }
+        // метка громкости, до которой поднимается тихий голос
+        if (engine.quietBelow > -55f) {
+            Draw.color(Color.white, 0.8f * parentAlpha);
+            Fill.crect(x + width * (1f + engine.quietBelow / 60f), y, 2f, height);
+        }
         Draw.reset();
     }
 

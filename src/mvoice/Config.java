@@ -12,7 +12,7 @@ import static arc.Core.settings;
 /** Настройки мода. Читаются напрямую, поэтому кнопка «Сбросить» в игре действует сразу. */
 final class Config {
     static final String enabled = "mvoice-enabled", muted = "mvoice-muted", key = "mvoice-ptt", byVoice = "mvoice-vad",
-            threshold = "mvoice-vadthr", denoise = "mvoice-denoise", mic = "mvoice-micgain", volume = "mvoice-volume",
+            threshold = "mvoice-vadthr", denoise = "mvoice-denoise", mic = "mvoice-micgain", quiet = "mvoice-quiet", volume = "mvoice-volume",
             range = "mvoice-range", code = "mvoice-code", isPrivate = "mvoice-private", hinted = "mvoice-hinted", micDevice = "mvoice-micdevice", outDevice = "mvoice-outdevice",
             /* ники через перевод строки: кого не слышу я и кому не слышно меня */
             ignored = "mvoice-ignored", blocked = "mvoice-blocked";
@@ -21,7 +21,7 @@ final class Config {
 
     static void defaults() {
         settings.defaults(enabled, true, muted, false, key, KeyCode.backtick.name(), byVoice, false, threshold, 60,
-                denoise, true, mic, 100, volume, 100, range, 0, code, "", isPrivate, false, hinted, false, micDevice, "", outDevice, "", ignored, "", blocked, "");
+                denoise, true, mic, 100, quiet, -30, volume, 100, range, 0, code, "", isPrivate, false, hinted, false, micDevice, "", outDevice, "", ignored, "", blocked, "");
     }
 
     static KeyCode key() {
